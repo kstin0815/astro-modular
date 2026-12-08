@@ -40,7 +40,7 @@
 | 9 | 內文寬度 40rem（原版 45rem） | `src/config.ts` 的 `layout.contentWidth` |
 | 10 | 建置結果比對工具（升級前後比對頁面有沒有變） | `scripts/build-fingerprint.mjs`（自建） |
 | 11 | llms.txt 改寫成正確的中文網站介紹（給 AI 讀） | `src/pages/llms.txt.ts` |
-| 12 | 臉書同步輔助程式 | `scripts/fbsync.py`（自建），規格見 `src/content/_sync/同步說明.md` |
+| 12 | 臉書同步輔助程式 | `src/content/_sync/fbsync.py`（自建，2026-12-08 從 `scripts/` 搬來並改寫），規格見 `src/content/_sync/同步說明.md` |
 | 13 | 共用區塊 `![[代號]]`（`src/content/_sync/共用區塊/`）在網站上展開；「提到這篇的文章」也計入共用區塊裡的連結 | `src/utils/remark-shared-blocks.ts`（自建）＋ `astro.config.mjs` 排第一的 remark 外掛 ＋ `src/utils/internallinks.ts` 的 `findLinkedMentions` |
 | 14 | 關閉 smartypants：`--`、`...` 照原文顯示，不轉成破折號、省略號 | `astro.config.mjs` 的 `smartypants: false` |
 | 15 | Docs 支援 wikilink 與「提到這篇的文章」：`[[YYMMDD]]` 若是 docs（含分類資料夾）裡的檔案就連到 `/docs/分類/YYMMDD`；比對引用時用檔名；Docs 頁面加上 LinkedMentions | `src/utils/internallinks.ts`（`findDocPath`、`findLinkedMentions`）、`src/components/LinkedMentions.astro`（`collection` 參數）、`src/layouts/DocumentationLayout.astro` |
@@ -51,9 +51,10 @@
 文章與 Docs 底部的「提到這篇的文章」（`postOptions.linkedMentions.enabled: true`，2026-10-27 開啟）配合臉書同步使用；站內搜尋也包含 Docs。
 
 ### 臉書同步
+- 網站只收選過的臉書貼文：用心的公開、最滿意的另列清單 `L08`、筆記類標 `draft: true` 只做內部備份（2026-12-07 起）。2026-12-08 起不處理臉書整理留言、文章不放相關文章、不用貼文索引；詳見同步說明。
 - 臉書貼文放 `src/content/docs/分類/YYMMDD.md`（檔名＝發文日期碼，資料夾＝分類：辯論、表達、觀點、閱讀、生活）；圖片在 `src/content/docs/attachments/`；`posts` 留給整理完成的文章。
 - Obsidian 新增文章的範本（Astro Composer、Vault CMS 兩個外掛）已精簡成只留必要欄位（2026-10-27）。
-- `src/content/_sync/` 放流程說明（同步說明.md）、貼文索引、共用區塊（L 清單／S 系列／T 主題／A AI 精選）、待貼留言、洞察總表（Obsidian Bases 表格）；臉書洞察數字存在各篇文章的屬性裡（不顯示在網站上）；這個資料夾不會出現在網站上。
+- `src/content/_sync/` 放流程說明（同步說明.md）、共用區塊（L 清單／S 系列／T 主題／A AI 精選）、洞察總表（Obsidian Bases 表格）；臉書洞察數字存在各篇文章的屬性裡（不顯示在網站上）；這個資料夾不會出現在網站上。
 - 流程規格：`src/content/_sync/同步說明.md`。
 
 已移除：Cusdis 留言（2026-10-27 作廢，`GiscusComments.astro` 恢復原版，留言開關目前關閉）。
