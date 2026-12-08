@@ -146,6 +146,13 @@ const structuredData = {
                 </span>
               )}
 
+              {documentation.data.date && isValidDate(documentation.data.date) && (
+                <time datetime={documentation.data.date.toISOString().slice(0, 10)} class="text-xs" title="臉書發文日期">
+                  {documentation.data.date.toISOString().slice(0, 10)}
+                  {documentation.data.fbDate && isValidDate(documentation.data.fbDate) && `（臉書重發 ${documentation.data.fbDate.toISOString().slice(0, 10)}）`}
+                </time>
+              )}
+
               {documentation.data.version && (
                 <>
                   {docsHaveCategories && (

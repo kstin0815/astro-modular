@@ -127,6 +127,8 @@ const docsCollection = defineCollection({
     showTOC: z.boolean().optional(),
     featured: z.boolean().optional(),
     fb: z.string().optional(), // 臉書原文網址（臉書同步）：標題連回臉書
+    date: z.coerce.date().optional(), // 臉書發文日期（舊文重發時是原文日期）：顯示在分類旁
+    fbDate: z.coerce.date().optional(), // 舊文重發時，臉書重發的日期
   }),
 });
 
