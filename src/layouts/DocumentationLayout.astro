@@ -132,7 +132,9 @@ const structuredData = {
           <!-- Documentation header -->
           <header class="mb-4">
             <h1 class="text-xl font-bold text-primary-900 dark:text-primary-50 mb-6 leading-tight">
-              {documentation.data.title}
+              {documentation.data.fb ? (
+                <a href={documentation.data.fb} target="_blank" rel="noopener noreferrer" class="hover:underline" title="在臉書上看原文">{documentation.data.title}</a>
+              ) : documentation.data.title}
             </h1>
 
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-primary-600 dark:text-primary-300 mb-6">

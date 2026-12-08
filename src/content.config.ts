@@ -126,6 +126,7 @@ const docsCollection = defineCollection({
     noIndex: z.boolean().optional(),
     showTOC: z.boolean().optional(),
     featured: z.boolean().optional(),
+    fb: z.string().optional(), // 臉書原文網址（臉書同步）：標題連回臉書
   }),
 });
 
