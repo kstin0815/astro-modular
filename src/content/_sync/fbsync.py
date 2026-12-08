@@ -34,7 +34,7 @@ def write(p, s):
     open(p, 'w', encoding='utf-8', newline='\n').write(s)
 def today(): return datetime.date.today().strftime('%y%m%d')
 def fbid(u):
-    m = re.search(r'lunglung0815/posts/(\d+|pfbid\w+)', u or ''); return m.group(1) if m else None  # 舊貼文只有 pfbid 網址
+    m = re.search(r'lunglung0815/(?:posts|videos)/(\d+|pfbid\w+)', u or ''); return m.group(1) if m else None  # 舊貼文只有 pfbid 網址
 def norm_title(t): return re.sub(r'^▌\s+', '▌', t.strip())
 def split_date(t):
     m = re.match(r'^(.*?)\s?(\d{6}(?:-\d+)?)$', t); return (m.group(1), m.group(2)) if m else (t, None)
@@ -89,6 +89,8 @@ def original_date(raw):
 
 # ---------------- 指令 ----------------
 def cmd_import(a):
+    fburl = a.fb if a.fb.startswith('http') else FBU + a.fb  # 影片貼文給完整網址（…/videos/編號/）
+    a.fb = fbid(fburl)
     posts = load_posts()
     raw = read(a.post); title, body = convert_body(raw)
     no_title = not re.match(r'^[▌【◎]', title)  # 只有 ▌【◎ 開頭的第一行是標題（◎ 是 2024 年的寫法）；其他（含「」開頭）都是內文
@@ -125,7 +127,7 @@ def cmd_import(a):
         if k >= 0: body += '\n' + old['body'][k:].rstrip('\n')
     fm = ['title: ' + json.dumps(title, ensure_ascii=False), 'description: ' + json.dumps(description('x\n' + raw if no_title else raw), ensure_ascii=False),
           'date: 20%s-%s-%s' % (a.date[:2], a.date[2:4], a.date[4:6]), 'category: ' + json.dumps(folder, ensure_ascii=False),
-          'order: -%s' % a.date[:6], 'fb: ' + FBU + a.fb]
+          'order: -%s' % a.date[:6], 'fb: ' + fburl]
     if fbdate: fm.append('fbDate: 20%s-%s-%s' % (fbdate[:2], fbdate[2:4], fbdate[4:6]))
     if image: fm += ['image: ' + json.dumps(image, ensure_ascii=False), 'hideCoverImage: true']
     fm += ['內文指紋: ' + body_fingerprint(raw), '最後檢查: "%s"' % today()] + keep
@@ -172,6 +174,7 @@ FULL = ['瀏覽次數', '瀏覽者', '追蹤者瀏覽', '非追蹤者瀏覽', '�
 def cmd_insights():
     rows = []
     for i, v in load_posts().items():
+        if v['file'][:6] < '250401': continue  # 2025-04 以前臉書沒有洞察報告
         miss = [k for k in FULL if fm_get(v['fm'], k) in (None, '')]
         if miss: rows.append((v['file'], '全缺' if len(miss) == len(FULL) else '缺 ' + '、'.join(miss), fm_get(v['fm'], '洞察來源') or ''))
     for r in sorted(rows): print(*r)
