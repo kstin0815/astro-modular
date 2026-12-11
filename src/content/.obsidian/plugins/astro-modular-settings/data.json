@@ -1,5 +1,5 @@
 {
-  "runWizardOnStartup": true,
+  "runWizardOnStartup": false,
   "currentTemplate": "minimal",
   "currentTheme": "charcoal",
   "customThemeFile": "custom",
