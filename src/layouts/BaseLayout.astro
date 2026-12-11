@@ -1103,6 +1103,37 @@ for (const [path, mod] of Object.entries(customThemeModules)) {
   <!-- Command Palette -->
   {siteConfig.commandPalette.enabled && <CommandPalette />}
 
+  <!-- 瀏覽次數（worker/index.ts + D1）：載入和 Swup 換頁時各記一次 -->
+  {import.meta.env.PROD && (
+    <script is:inline>
+      (function () {
+        var fmt = new Intl.NumberFormat('zh-TW');
+        function record() {
+          fetch('/api/views', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path: location.pathname })
+          })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+              if (!d) return;
+              document.querySelectorAll('[data-views-page]').forEach(function (el) {
+                el.textContent = '瀏覽 ' + fmt.format(d.count) + ' 次';
+                el.classList.remove('hidden');
+              });
+              document.querySelectorAll('[data-views-total]').forEach(function (el) {
+                el.textContent = '全站瀏覽 ' + fmt.format(d.total) + ' 次';
+                el.classList.remove('hidden');
+              });
+            })
+            .catch(function () {});
+        }
+        record();
+        document.addEventListener('swup:page:view', record);
+      })();
+    </script>
+  )}
+
   <!-- Cloudflare Web Analytics（spa: true 讓 Swup 換頁也算一次瀏覽） -->
   {import.meta.env.PROD && siteConfig.cloudflareAnalyticsToken && (
     <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: siteConfig.cloudflareAnalyticsToken, spa: true })}></script>
