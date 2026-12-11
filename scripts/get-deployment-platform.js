@@ -13,8 +13,10 @@ function getDeploymentPlatform() {
     const configPath = join(process.cwd(), 'src', 'config.ts');
     const configContent = readFileSync(configPath, 'utf8');
     
-    // Extract platform from config
-    const platformMatch = configContent.match(/platform:\s*["']([^"']+)["']/);
+    // Extract platform from the siteConfig value, not the SiteConfig type above it
+    // (the type also has `platform: "netlify" | ...`, which matched first before)
+    const start = configContent.indexOf('export const siteConfig');
+    const platformMatch = configContent.slice(Math.max(start, 0)).match(/platform:\s*["']([^"']+)["']/);
     
     if (platformMatch) {
       return platformMatch[1];

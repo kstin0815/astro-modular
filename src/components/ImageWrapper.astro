@@ -76,7 +76,8 @@ let isImageMissing = false;
 
 if (isLocal) {
   try {
-    const files = import.meta.glob<ImageMetadata>("/public/**", {
+    // 只收圖片：public/ 裡還有 _headers 這類沒有副檔名的設定檔，被當成程式載入會讓建置失敗
+    const files = import.meta.glob<ImageMetadata>("/public/**/*.{png,jpg,jpeg,gif,webp,avif,svg,PNG,JPG,JPEG,GIF,WEBP,AVIF,SVG}", {
       import: "default",
     });
     
