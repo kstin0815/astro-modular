@@ -245,6 +245,7 @@ import Icon from './Icon.astro';
     type: 'post' | 'page' | 'project' | 'documentation' | 'docs' | 'action';
     score?: number; // Score for search relevance
     tags?: string[]; // Tags for posts
+    excerptHtml?: string; // Pagefind 全文搜尋的摘要（已跳脫，只含 <mark>）
   }
 
   // Command Palette Class Definition
@@ -266,6 +267,7 @@ import Icon from './Icon.astro';
     private searchTimeout: number | null = null; // For debouncing
     private cache: Map<string, CommandPaletteItem[]> = new Map(); // Search result cache
     private fuse: any = null; // Fuse.js instance for fuzzy search
+    private pagefind: any = null; // Pagefind 全文搜尋（null：還沒載入，false：載入失敗）
     private searchHistory: string[] = []; // Track search history for suggestions
     private currentContext: string = 'all'; // Current search context
     private readonly MAX_RESULTS = 50; // Increased for better UX
@@ -494,9 +496,54 @@ import Icon from './Icon.astro';
       }
     }
 
+    // 載入 Pagefind（建置時由 `pagefind --site dist` 產生 /pagefind/）
+    private async loadPagefind() {
+      if (this.pagefind !== null) return this.pagefind;
+      try {
+        const url = '/pagefind/pagefind.js';
+        const pf = await import(/* @vite-ignore */ url);
+        await pf.options({ excerptLength: 24 });
+        pf.init();
+        this.pagefind = pf;
+      } catch (error) {
+        // 開發模式（沒有跑 pagefind）或載入失敗時，退回只搜標題和摘要
+        this.pagefind = false;
+      }
+      return this.pagefind;
+    }
+
+    // 用 Pagefind 搜全文
+    private async fullTextSearch(query: string): Promise<CommandPaletteItem[] | null> {
+      const pf = await this.loadPagefind();
+      if (!pf) return null;
+      try {
+        const search = await pf.search(query);
+        const data = await Promise.all(
+          search.results.slice(0, this.MAX_RESULTS).map((r: any) => r.data())
+        );
+        return data.map((d: any, i: number) => {
+          const url = (d.url || '').replace(/\/$/, '') || '/';
+          return {
+            id: url,
+            title: d.meta?.title || url,
+            url,
+            type: url.startsWith('/docs/') ? 'docs' : 'page',
+            excerptHtml: d.excerpt,
+            score: 1000 - i,
+          } as CommandPaletteItem;
+        });
+      } catch (error) {
+        return null;
+      }
+    }
+
     // Advanced search using Fuse.js with fallback to basic search
     private async searchItems(query: string): Promise<CommandPaletteItem[]> {
       if (!query.trim()) return [];
+
+      // 優先用 Pagefind 搜全文；沒有結果或不能用時，再用原本的標題搜尋
+      const fullText = await this.fullTextSearch(query);
+      if (fullText && fullText.length > 0) return fullText;
 
       // Initialize Fuse.js lazily on first search
       if (!this.fuse && this.items.length > 0) {
@@ -1037,8 +1084,15 @@ import Icon from './Icon.astro';
       titleSpan.innerHTML = this.highlightSearchTerm(item.title, this.input.value);
       contentDiv.appendChild(titleSpan);
 
-      // Add post description if it exists with highlighting
-      if (item.description) {
+      // Pagefind 摘要：內文已跳脫，只把 <mark> 換成站上的樣式
+      if (item.excerptHtml) {
+        const excerptPara = document.createElement('div');
+        excerptPara.className = 'text-sm text-primary-600 dark:text-primary-300 mt-1 line-clamp-2';
+        excerptPara.innerHTML = item.excerptHtml
+          .replace(/<\/mark><mark>/g, '') // 中文分詞後相鄰的標示合成一段
+          .replace(/<mark>/g, '<mark class="bg-highlight-200 dark:bg-highlight-800 text-highlight-900 dark:text-highlight-100 rounded">');
+        contentDiv.appendChild(excerptPara);
+      } else if (item.description) {
         const descriptionPara = document.createElement('div');
         descriptionPara.className = 'text-sm text-primary-600 dark:text-primary-300 mt-1 truncate';
         descriptionPara.innerHTML = this.highlightSearchTerm(item.description, this.input.value);
