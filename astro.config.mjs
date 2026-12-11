@@ -45,7 +45,8 @@ export default defineConfig({
         "https://cdnjs.cloudflare.com",
         "https://cdn.jsdelivr.net",
         "https://giscus.app",
-        "https://platform.twitter.com"
+        "https://platform.twitter.com",
+        "https://static.cloudflareinsights.com"
       ]
     },
     styleDirective: {
@@ -68,7 +69,7 @@ export default defineConfig({
       resources: ["'self'", "data:", "https:"]
     },
     connectDirective: {
-      resources: ["'self'", "https://giscus.app"]
+      resources: ["'self'", "https://giscus.app", "https://cloudflareinsights.com"]
     },
     frameDirective: {
       resources: [

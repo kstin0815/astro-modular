@@ -1103,6 +1103,11 @@ for (const [path, mod] of Object.entries(customThemeModules)) {
   <!-- Command Palette -->
   {siteConfig.commandPalette.enabled && <CommandPalette />}
 
+  <!-- Cloudflare Web Analytics（spa: true 讓 Swup 換頁也算一次瀏覽） -->
+  {import.meta.env.PROD && siteConfig.cloudflareAnalyticsToken && (
+    <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: siteConfig.cloudflareAnalyticsToken, spa: true })}></script>
+  )}
+
   <!-- Theme Selector (for when command palette is disabled but theme button is needed) -->
   <ThemeSelector />
 

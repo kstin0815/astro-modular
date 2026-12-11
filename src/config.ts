@@ -168,6 +168,9 @@ export interface SiteConfig {
     projects: boolean;
     docs: boolean;
   };
+
+  // Cloudflare Web Analytics 的網站 token（空字串＝不載入統計）
+  cloudflareAnalyticsToken?: string;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -349,6 +352,9 @@ export const siteConfig: SiteConfig = {
     // [CONFIG:OPTIONAL_CONTENT_TYPES_DOCS]
     docs: true, // Enable documentation section
   },
+
+  // Cloudflare Web Analytics：在 Cloudflare 後台 Web Analytics 新增網站後取得的 token
+  cloudflareAnalyticsToken: "",
 
   // Home Options
   homeOptions: {
