@@ -14,6 +14,7 @@ import { remarkObsidianComments } from './src/utils/remark-obsidian-comments.ts'
 import remarkObsidianImageSize from './src/utils/remark-obsidian-image-size.ts';
 import remarkMath from 'remark-math';
 import remarkRescueCurrency from './src/utils/remark-rescue-currency.ts';
+import remarkSiteCounts from './src/utils/remark-site-counts.ts';
 import remarkReadingTime from 'remark-reading-time';
 import remarkToc from 'remark-toc';
 import remarkBreaks from 'remark-breaks';
@@ -145,6 +146,7 @@ image: {
       remarkInternalLinks,
       remarkInlineTags,
       remarkObsidianComments, // Remove Obsidian comments (%%...%%) early in processing
+      remarkSiteCounts, // {{文章數}} {{貼文數}} {{瀏覽數}}
       remarkFolderImages,
       remarkObsidianEmbeds,
       // Bases directive (table-only v1)

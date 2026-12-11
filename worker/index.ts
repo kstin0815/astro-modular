@@ -3,6 +3,8 @@
 // GET  /api/views?path=...                       → 只讀取，回傳 {count, total}
 // 同一位訪客（IP＋瀏覽器）同一天重複看同一頁只算一次；爬蟲不計。
 
+import { DOC_CATEGORY_SLUGS } from "../src/utils/doc-slugs";
+
 interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
@@ -111,9 +113,30 @@ async function handleViews(request: Request, env: Env, ctx: ExecutionContext): P
   return json(await readCounts(env.DB, path));
 }
 
+function legacyDocRedirect(url: URL): string | null {
+  if (!url.pathname.startsWith("/docs/")) return null;
+  let path: string;
+  try {
+    path = decodeURIComponent(url.pathname);
+  } catch {
+    return null;
+  }
+  const [, , category, ...rest] = path.split("/");
+  const slug = DOC_CATEGORY_SLUGS[category];
+  if (!slug) return null;
+  const target = new URL(url);
+  target.pathname = ["", "docs", slug, ...rest].join("/");
+  return target.toString();
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    // 舊的中文分類網址（例如 /docs/生活/170330/）永久轉到英文網址（/docs/life/170330/）
+    const old = legacyDocRedirect(url);
+    if (old) return Response.redirect(old, 301);
+
     if (url.pathname === "/api/views") {
       try {
         return await handleViews(request, env, ctx);

@@ -1121,9 +1121,20 @@ for (const [path, mod] of Object.entries(customThemeModules)) {
                 el.textContent = '瀏覽 ' + fmt.format(d.count) + ' 次';
                 el.classList.remove('hidden');
               });
+              // 全站瀏覽數只放數字（例如首頁文字裡的 {{瀏覽數}}），第一次出現時從 0 跑到目前值
               document.querySelectorAll('[data-views-total]').forEach(function (el) {
-                el.textContent = '全站瀏覽 ' + fmt.format(d.total) + ' 次';
-                el.classList.remove('hidden');
+                var target = d.total;
+                var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (el.dataset.shown || reduce) { el.textContent = fmt.format(target); el.dataset.shown = '1'; return; }
+                el.dataset.shown = '1';
+                var start = null;
+                function step(ts) {
+                  if (start === null) start = ts;
+                  var p = Math.min((ts - start) / 1200, 1);
+                  el.textContent = fmt.format(Math.round(target * (1 - Math.pow(1 - p, 3))));
+                  if (p < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
               });
             })
             .catch(function () {});
