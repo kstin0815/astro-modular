@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { docIdFromPath } from './utils/doc-slugs';
 
 // Define schema for blog posts
 const postsCollection = defineCollection({
@@ -99,7 +100,12 @@ const projectsCollection = defineCollection({
 
 // Define schema for docs
 const docsCollection = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/docs' }),
+  // 網址用英文分類名稱（見 src/utils/doc-slugs.ts），資料夾維持中文
+  loader: glob({
+    pattern: '**/*.{md,mdx}',
+    base: './src/content/docs',
+    generateId: ({ entry }) => docIdFromPath(entry),
+  }),
   schema: z.object({
     title: z.string().default('Untitled Documentation'),
     description: z.string().nullable().optional().default('No description provided'),

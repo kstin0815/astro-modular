@@ -1,14 +1,15 @@
 import { expandSharedBlocks } from './remark-shared-blocks';
 import { existsSync as __existsSync, readdirSync as __readdirSync } from 'node:fs';
 import { join as __join } from 'node:path';
-// 臉書同步：[[YYMMDD]] 若是 docs（含分類資料夾）裡的檔案，連到 /docs/分類/YYMMDD
+import { docIdFromPath } from './doc-slugs';
+// 臉書同步：[[YYMMDD]] 若是 docs（含分類資料夾）裡的檔案，連到 /docs/<英文分類>/YYMMDD
 function findDocPath(name: string): string | null {
   if (!/^[\w-]+$/.test(name)) return null;
   const root = __join(process.cwd(), 'src/content/docs');
   if (__existsSync(__join(root, `${name}.md`))) return name;
   try {
     for (const d of __readdirSync(root, { withFileTypes: true })) {
-      if (d.isDirectory() && d.name !== 'attachments' && __existsSync(__join(root, d.name, `${name}.md`))) return `${d.name}/${name}`;
+      if (d.isDirectory() && d.name !== 'attachments' && __existsSync(__join(root, d.name, `${name}.md`))) return docIdFromPath(`${d.name}/${name}`);
     }
   } catch {}
   return null;
@@ -872,7 +873,7 @@ export function remarkStandardLinks() {
               baseUrl = `/projects/${projectPath}`;
             } else if (strippedUrl.startsWith("docs/") || strippedUrl.startsWith("/docs/")) {
               // Docs: /docs/slug/
-              let docPath = strippedUrl.replace(/^\/?docs\//, "");
+              let docPath = docIdFromPath(strippedUrl.replace(/^\/?docs\//, ""));
               if (docPath.endsWith("/index") && docPath.split("/").length === 2) {
                 docPath = docPath.replace(/\/index$/, "");
               }
