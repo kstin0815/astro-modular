@@ -58,12 +58,19 @@ const shouldShowTOC = siteConfig.tableOfContents.enabled && !hideTOC && showTOC 
 const { prev: prevDoc, next: nextDoc } = getAdjacentDocs(visibleDocs, documentation.id, currentCategory);
 
 // Generate structured data
+// 文章寫作日期（frontmatter 的 date）同時當作發布與修改日期，
+// 讓搜尋引擎顯示寫作日期，而不是建置或備份的時間
+const writtenDate = documentation.data.date && isValidDate(documentation.data.date)
+  ? documentation.data.date.toISOString()
+  : undefined;
 const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'TechArticle',
-  name: documentation.data.title,
+  '@type': 'Article',
+  headline: documentation.data.title,
   description: documentation.data.description,
   url: Astro.url.href,
+  mainEntityOfPage: Astro.url.href,
+  image: seoData.ogImage?.url,
   isPartOf: {
     '@type': 'WebSite',
     name: siteConfig.title,
@@ -73,9 +80,9 @@ const structuredData = {
     '@type': 'Person',
     name: siteConfig.author
   },
-  dateCreated: documentation.data.lastModified?.toISOString() || new Date().toISOString(),
-  dateModified: documentation.data.lastModified?.toISOString() || new Date().toISOString(),
-  version: documentation.data.version || '1.0',
+  datePublished: writtenDate,
+  dateModified: writtenDate,
+  inLanguage: siteConfig.language,
   articleSection: docsHaveCategories
     ? (documentation.data.category && documentation.data.category.trim() !== '' && documentation.data.category !== 'General'
         ? documentation.data.category

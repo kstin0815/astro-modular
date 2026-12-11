@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
-import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import { remarkInternalLinks, remarkFolderImages, remarkImageCaptions } from './src/utils/internallinks.ts';
@@ -114,7 +113,6 @@ image: {
   },
   integrations: [
     refreshContentOnChange(),
-    sitemap(),
     mdx(),
     swup({
       theme: false,

@@ -202,7 +202,8 @@ export function generateDocumentationSEO(
   documentation: Docs,
   url: string
 ): SEOData {
-  const { title, description, image, category, version } = documentation.data;
+  const { title, description, image, category, version, date } = documentation.data;
+  const writtenDate = date && !isNaN(date.getTime()) ? date.toISOString() : undefined;
 
   let ogImage: OpenGraphImage | undefined;
 
@@ -247,6 +248,8 @@ export function generateDocumentationSEO(
     canonical: url,
     ogImage,
     ogType: "article",
+    publishedTime: writtenDate,
+    modifiedTime: writtenDate,
     articleSection: category || undefined,
     keywords: version
       ? [`${category || "Documentation"}`, `version ${version}`]

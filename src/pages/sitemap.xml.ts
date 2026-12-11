@@ -54,35 +54,48 @@ export const GET: APIRoute = async () => {
     ? docs.filter((doc) => shouldShowContent(doc, isDev) && !doc.data.noIndex)
     : [];
 
+  // 索引頁的 lastmod 用最新一篇內容的日期，不用建置時間
+  const contentDates = [
+    ...visiblePosts.map((post) => post.data.date),
+    ...visibleDocs.map((doc) => doc.data.date),
+  ].filter((d): d is Date => d instanceof Date && !isNaN(d.getTime()));
+  const latestDate = contentDates.length
+    ? new Date(Math.max(...contentDates.map((d) => d.getTime())))
+    : undefined;
+  const lastmodTag = (d?: Date) => (d ? `<lastmod>${d.toISOString()}</lastmod>` : "");
+  // 網址裡的中文等字元要編碼
+  const loc = (path: string) => encodeURI(`${siteUrl}${path}`);
+
   // Generate URLs
   const urls: string[] = [];
 
   // Homepage
   urls.push(`
     <url>
-      <loc>${siteUrl}</loc>
-      <lastmod>${new Date().toISOString()}</lastmod>
+      <loc>${loc("")}</loc>
+      ${lastmodTag(latestDate)}
       <changefreq>daily</changefreq>
       <priority>1.0</priority>
     </url>
   `);
 
-  // Posts index page
-  urls.push(`
+  // Posts index page (only when there are posts)
+  if (visiblePosts.length > 0) {
+    urls.push(`
     <url>
-      <loc>${siteUrl}posts/</loc>
-      <lastmod>${new Date().toISOString()}</lastmod>
+      <loc>${loc("posts/")}</loc>
+      ${lastmodTag(latestDate)}
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
     </url>
   `);
+  }
 
   // Projects index page (only if projects are enabled)
   if (siteConfig.optionalContentTypes.projects) {
     urls.push(`
       <url>
-        <loc>${siteUrl}projects/</loc>
-        <lastmod>${new Date().toISOString()}</lastmod>
+        <loc>${loc("projects/")}</loc>
         <changefreq>weekly</changefreq>
         <priority>0.7</priority>
       </url>
@@ -93,8 +106,8 @@ export const GET: APIRoute = async () => {
   if (siteConfig.optionalContentTypes.docs) {
     urls.push(`
       <url>
-        <loc>${siteUrl}docs/</loc>
-        <lastmod>${new Date().toISOString()}</lastmod>
+        <loc>${loc("docs/")}</loc>
+        ${lastmodTag(latestDate)}
         <changefreq>weekly</changefreq>
         <priority>0.7</priority>
       </url>
@@ -105,7 +118,7 @@ export const GET: APIRoute = async () => {
   visiblePosts.forEach((post) => {
     urls.push(`
       <url>
-        <loc>${siteUrl}posts/${(post as any).id}/</loc>
+        <loc>${loc(`posts/${(post as any).id}/`)}</loc>
         <lastmod>${post.data.date.toISOString()}</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
@@ -118,8 +131,8 @@ export const GET: APIRoute = async () => {
     const slug = getSlugFromId(page.id);
     urls.push(`
       <url>
-        <loc>${siteUrl}${slug}/</loc>
-        <lastmod>${page.data.lastModified || new Date().toISOString()}</lastmod>
+        <loc>${loc(`${slug}/`)}</loc>
+        ${lastmodTag(page.data.lastModified)}
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
       </url>
@@ -132,7 +145,7 @@ export const GET: APIRoute = async () => {
     const slug = getSlugFromId(project.id);
     urls.push(`
       <url>
-        <loc>${siteUrl}projects/${slug}/</loc>
+        <loc>${loc(`projects/${slug}/`)}</loc>
         <lastmod>${lastmod.toISOString()}</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
@@ -142,12 +155,12 @@ export const GET: APIRoute = async () => {
 
   // Individual documentation pages
   visibleDocs.forEach((doc) => {
-    const lastmod = doc.data.lastModified || new Date();
+    // 文章寫作日期（frontmatter 的 date）
     const slug = getSlugFromId(doc.id);
     urls.push(`
       <url>
-        <loc>${siteUrl}docs/${slug}/</loc>
-        <lastmod>${lastmod.toISOString()}</lastmod>
+        <loc>${loc(`docs/${slug}/`)}</loc>
+        ${lastmodTag(doc.data.date)}
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
       </url>
@@ -161,8 +174,7 @@ export const GET: APIRoute = async () => {
   for (let page = 2; page <= totalPages; page++) {
     urls.push(`
       <url>
-        <loc>${siteUrl}posts/${page}/</loc>
-        <lastmod>${new Date().toISOString()}</lastmod>
+        <loc>${loc(`posts/${page}/`)}</loc>
         <changefreq>weekly</changefreq>
         <priority>0.5</priority>
       </url>

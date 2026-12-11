@@ -20,14 +20,8 @@ Sitemap: ${siteUrl}sitemap.xml
 
 # Disallow common non-content paths
 Disallow: /api/
-Disallow: /_astro/
-Disallow: /_image/
 Disallow: /admin/
 Disallow: /.well-known/
-
-# Allow search engines to crawl images
-Allow: /posts/attachments/
-Allow: /pages/attachments/
 
 # Crawl delay (optional)
 # Crawl-delay: 1
